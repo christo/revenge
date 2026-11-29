@@ -7,6 +7,8 @@ import { resolve } from 'path'
 export default defineConfig({
   plugins: [react(), svgr()],
   resolve: {
+    // shared code under @common must resolve its packages from client deps
+    dedupe: ['hash-wasm', 'ramda'],
     alias: {
       '@common': resolve(__dirname, '../server/src/common')
     }
