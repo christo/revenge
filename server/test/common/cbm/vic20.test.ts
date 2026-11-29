@@ -1,6 +1,6 @@
 import {expect} from "chai";
 import * as fs from "fs";
-import {TOKEN_PRINT, TOKEN_REM} from "../../../src/common/machine/cbm/BasicDecoder.js";
+import {TOKEN_FOR, TOKEN_PRINT, TOKEN_REM} from "../../../src/common/machine/cbm/BasicDecoder.js";
 import {Petscii} from "../../../src/common/machine/cbm/petscii.js";
 import {
   UNEXPANDED_VIC_BASIC,
@@ -97,6 +97,19 @@ describe("vic20", () => {
     const fb: FileBlob = FileBlob.fromBytes("basic-backward-link", ba, LE);
     const stench = UNEXPANDED_VIC_BASIC.sniff(fb);
     expect(stench.messages.some(m => m.startsWith("lower next line address"))).to.equal(true, stench.messages.join("|"));
+  });
+
+  it("sniff basic program with unbalanced for and next", () => {
+    const start = unexpanded.basicProgramStart;
+    const ba: number[] = [];
+    LE.pushWordBytes(ba, start);
+    const [, line] = basicLine(start, 10, [TOKEN_FOR]);
+    line.forEach(i => ba.push(i));
+    ba.push(0x00, 0x00); // end of program
+
+    const fb: FileBlob = FileBlob.fromBytes("basic-for-without-next", ba, LE);
+    const stench = UNEXPANDED_VIC_BASIC.sniff(fb);
+    expect(stench.messages.some(m => m.startsWith("fors and next don't balance"))).to.equal(true, stench.messages.join("|"));
   });
 
   it("sniff helloworld.prg machine code with basic stub", () => {

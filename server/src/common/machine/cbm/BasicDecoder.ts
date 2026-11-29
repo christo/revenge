@@ -10,6 +10,8 @@ import {Petscii} from "./petscii.js";
 
 type Token = [number, string];
 
+const TOKEN_FOR = 129;
+const TOKEN_NEXT = 130;
 const TOKEN_PRINT = 153;
 const TOKEN_REM = 143;
 const TOKEN_SPACE = 32;
@@ -17,8 +19,8 @@ const TOKEN_SYS = 158;
 const TOKENS: Token[] = [
   [TOKEN_SPACE, " "],
   [128, "END"],
-  [129, "FOR"],
-  [130, "NEXT"],
+  [TOKEN_FOR, "FOR"],
+  [TOKEN_NEXT, "NEXT"],
   [131, "DATA"],
   [132, "INPUT#"],
   [133, "INPUT"],
@@ -250,4 +252,4 @@ const CBM_BASIC_2_0 = new BasicDecoder("Commodore BASIC", 2, 0);
 
 TOKENS.forEach(t => CBM_BASIC_2_0.reg(t));
 
-export {CBM_BASIC_2_0, TOKEN_REM, TOKEN_PRINT, TOKEN_SYS, TOKEN_SPACE};
+export {CBM_BASIC_2_0, TOKEN_REM, TOKEN_PRINT, TOKEN_SYS, TOKEN_SPACE, TOKEN_FOR, TOKEN_NEXT};

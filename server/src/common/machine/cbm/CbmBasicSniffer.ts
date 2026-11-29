@@ -24,11 +24,12 @@ function stripQuoted(s: string): string {
  */
 function countForsAndNexts(basicLine: LogicalLine): [number, number] {
   const contents = basicLine.getBasic()?.contents;
-  // TODO: tokens are decoded uppercase so these lowercase terms never match
   const line = contents === undefined ? "" : stripQuoted(contents);
-  return [countTerm(line, "for"), countTerm(line, "next")];
+  return [countTerm(line, KEYWORD_FOR), countTerm(line, KEYWORD_NEXT)];
 }
 
+const KEYWORD_FOR = "FOR";
+const KEYWORD_NEXT = "NEXT";
 const MAX_BASIC_LINE_BYTES = 255; // according to https://www.c64-wiki.com/wiki/BASIC
 
 /**
