@@ -12,6 +12,7 @@ type Token = [number, string];
 
 const TOKEN_FOR = 129;
 const TOKEN_NEXT = 130;
+const TOKEN_DATA = 131;
 const TOKEN_PRINT = 153;
 const TOKEN_REM = 143;
 const TOKEN_SPACE = 32;
@@ -21,7 +22,7 @@ const TOKENS: Token[] = [
   [128, "END"],
   [TOKEN_FOR, "FOR"],
   [TOKEN_NEXT, "NEXT"],
-  [131, "DATA"],
+  [TOKEN_DATA, "DATA"],
   [132, "INPUT#"],
   [133, "INPUT"],
   [134, "DIM"],
@@ -108,9 +109,10 @@ const isZeroish = (x: number | undefined) => (x === undefined || x === 0);
  * @param addr
  * @param basicLineNumber
  * @param lineContents
+ * @param tokens
  */
-const mkBasicLine = (length: number, addr: number, basicLineNumber: number, lineContents: string) => {
-  const basic: BasicLine = {lineNumber: basicLineNumber, contents: lineContents};
+const mkBasicLine = (length: number, addr: number, basicLineNumber: number, lineContents: string, tokens: number[]) => {
+  const basic: BasicLine = {lineNumber: basicLineNumber, contents: lineContents, tokens: tokens};
   const addressTag = new Tag([TAG_ADDRESS], hex16(addr));
   const lineNumberTag = new Tag([TAG_LINE_NUM], basic.lineNumber.toString(10));
   const lineContentsTag = new Tag([TAG_LINE], basic.contents);
@@ -179,6 +181,7 @@ class BasicDecoder {
 
     let i = offset;
     let lineOffsetStart = i;
+    let lineContentStart = i;
     while (!finished) {
       // have we reached the byte offset of the next line?
       const isNewLine = i - offset + baseAddress === nextLineAddr;
@@ -193,6 +196,7 @@ class BasicDecoder {
         i += 2; // advance after next line link pointer
         lineNumber = source.read16(i);
         i += 2; // advance after basic line number
+        lineContentStart = i;
         line = " "; // the space after the line number
       }
       const b = source.getBytes().at(i++);
@@ -202,7 +206,8 @@ class BasicDecoder {
         finished = true;
       } else if (eol) {
         const byteSize = i - lineOffsetStart;
-        dataView.addLine(mkBasicLine(byteSize, thisLineAddr, lineNumber, line));
+        const tokens = Array.from(source.getBytes().slice(lineContentStart, i - 1));
+        dataView.addLine(mkBasicLine(byteSize, thisLineAddr, lineNumber, line, tokens));
       } else {
         // interpret as a character in quoteMode, otherwise a BASIC token
         let token = quoteMode ? Petscii.C64.vice[b] : this.decodeToken(b);
@@ -252,4 +257,4 @@ const CBM_BASIC_2_0 = new BasicDecoder("Commodore BASIC", 2, 0);
 
 TOKENS.forEach(t => CBM_BASIC_2_0.reg(t));
 
-export {CBM_BASIC_2_0, TOKEN_REM, TOKEN_PRINT, TOKEN_SYS, TOKEN_SPACE, TOKEN_FOR, TOKEN_NEXT};
+export {CBM_BASIC_2_0, TOKEN_REM, TOKEN_PRINT, TOKEN_SYS, TOKEN_SPACE, TOKEN_FOR, TOKEN_NEXT, TOKEN_DATA};

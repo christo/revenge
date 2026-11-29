@@ -1,6 +1,6 @@
 import {expect} from "chai";
 import * as fs from "fs";
-import {TOKEN_FOR, TOKEN_PRINT, TOKEN_REM} from "../../../src/common/machine/cbm/BasicDecoder.js";
+import {TOKEN_DATA, TOKEN_FOR, TOKEN_NEXT, TOKEN_PRINT, TOKEN_REM} from "../../../src/common/machine/cbm/BasicDecoder.js";
 import {Petscii} from "../../../src/common/machine/cbm/petscii.js";
 import {
   UNEXPANDED_VIC_BASIC,
@@ -113,6 +113,34 @@ describe("vic20", () => {
     const fb: FileBlob = FileBlob.fromBytes("basic-for-without-next", ba, LE);
     const stench = UNEXPANDED_VIC_BASIC.sniff(fb);
     expect(stench.messages.some(m => m.startsWith("fors and next don't balance"))).to.equal(true, stench.messages.join("|"));
+  });
+
+  it("sniff basic program ignores for tokens in REM and DATA", () => {
+    const start = unexpanded.basicProgramStart;
+    const ba: number[] = [];
+    LE.pushWordBytes(ba, start);
+    let [addr, line] = basicLine(start, 10, [TOKEN_REM, TOKEN_FOR]);
+    line.forEach(i => ba.push(i));
+    [, line] = basicLine(addr, 20, [TOKEN_DATA, TOKEN_FOR]);
+    line.forEach(i => ba.push(i));
+    ba.push(0x00, 0x00); // end of program
+
+    const fb: FileBlob = FileBlob.fromBytes("basic-for-in-rem-data", ba, LE);
+    const stench = UNEXPANDED_VIC_BASIC.sniff(fb);
+    expect(stench.messages.some(m => m.startsWith("fors and next don't balance"))).to.equal(false, stench.messages.join("|"));
+  });
+
+  it("sniff basic program counts for and next after DATA statement ends", () => {
+    const start = unexpanded.basicProgramStart;
+    const ba: number[] = [];
+    LE.pushWordBytes(ba, start);
+    const [, line] = basicLine(start, 10, [TOKEN_DATA, ...Petscii.codes(" 1:"), TOKEN_FOR, TOKEN_NEXT, TOKEN_NEXT]);
+    line.forEach(i => ba.push(i));
+    ba.push(0x00, 0x00); // end of program
+
+    const fb: FileBlob = FileBlob.fromBytes("basic-for-next-after-data", ba, LE);
+    const stench = UNEXPANDED_VIC_BASIC.sniff(fb);
+    expect(stench.messages.some(m => m.startsWith("more nexts than fors"))).to.equal(true, stench.messages.join("|"));
   });
 
   it("sniff helloworld.prg machine code with basic stub", () => {

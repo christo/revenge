@@ -7,29 +7,43 @@ import {FileBlob} from "../FileBlob.js";
 import {LogicalLine} from "../LogicalLine.js";
 import {Memory} from "../Memory.js";
 import {MemoryConfiguration} from "../MemoryConfiguration.js";
-import {CBM_BASIC_2_0} from "./BasicDecoder.js";
+import {CBM_BASIC_2_0, TOKEN_DATA, TOKEN_FOR, TOKEN_NEXT, TOKEN_REM} from "./BasicDecoder.js";
 
-function countTerm(haystack: string, needle: string): number {
-  return (haystack.match(new RegExp(needle, "g")) || []).length;
-}
-
-function stripQuoted(s: string): string {
-  return s.replaceAll(new RegExp(/"[^"]*("|$)/, "g"), "");
-}
+const PETSCII_QUOTE = 0x22;
+const PETSCII_COLON = 0x3a;
 
 /**
- * Returns a count of the number of for and next tokens in the line
+ * Returns a count of the number of for and next tokens in the line, ignoring quoted strings, REM comments and DATA
+ * statements, since their bytes are not tokens.
  * @param basicLine
  * @return [forCount, nextCount]
  */
 function countForsAndNexts(basicLine: LogicalLine): [number, number] {
-  const contents = basicLine.getBasic()?.contents;
-  const line = contents === undefined ? "" : stripQuoted(contents);
-  return [countTerm(line, KEYWORD_FOR), countTerm(line, KEYWORD_NEXT)];
+  let fors = 0;
+  let nexts = 0;
+  let inQuote = false;
+  let inData = false;
+  let inRem = false;
+  for (const b of basicLine.getBasic()?.tokens ?? []) {
+    if (b === PETSCII_QUOTE) {
+      inQuote = !inQuote;
+    } else if (!inQuote && !inRem) {
+      if (b === TOKEN_REM) {
+        inRem = true;
+      } else if (b === TOKEN_DATA) {
+        inData = true;
+      } else if (b === PETSCII_COLON) {
+        inData = false;
+      } else if (!inData && b === TOKEN_FOR) {
+        fors++;
+      } else if (!inData && b === TOKEN_NEXT) {
+        nexts++;
+      }
+    }
+  }
+  return [fors, nexts];
 }
 
-const KEYWORD_FOR = "FOR";
-const KEYWORD_NEXT = "NEXT";
 const MAX_BASIC_LINE_BYTES = 255; // according to https://www.c64-wiki.com/wiki/BASIC
 
 /**
