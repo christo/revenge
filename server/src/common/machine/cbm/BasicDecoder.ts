@@ -5,6 +5,7 @@ import {LittleEndian} from "../Endian.js";
 import {LogicalLine} from "../LogicalLine.js";
 import {Memory} from "../Memory.js";
 import {Tag, TAG_ADDRESS, TAG_LINE, TAG_LINE_NUM, TAG_NOTE} from "../Tag.js";
+import {BasicLine} from "./BasicLine.js";
 import {Petscii} from "./petscii.js";
 
 type Token = [number, string];
@@ -107,11 +108,12 @@ const isZeroish = (x: number | undefined) => (x === undefined || x === 0);
  * @param lineContents
  */
 const mkBasicLine = (length: number, addr: number, basicLineNumber: number, lineContents: string) => {
+  const basic: BasicLine = {lineNumber: basicLineNumber, contents: lineContents};
   const addressTag = new Tag([TAG_ADDRESS], hex16(addr));
-  const lineNumberTag = new Tag([TAG_LINE_NUM], basicLineNumber.toString(10));
-  const lineContentsTag = new Tag([TAG_LINE], lineContents);
+  const lineNumberTag = new Tag([TAG_LINE_NUM], basic.lineNumber.toString(10));
+  const lineContentsTag = new Tag([TAG_LINE], basic.contents);
   const ts = [addressTag, lineNumberTag, lineContentsTag]
-  return new LogicalLine(ts, length, addr);
+  return new LogicalLine(ts, length, addr, undefined, basic);
 };
 
 /**

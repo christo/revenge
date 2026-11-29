@@ -1,4 +1,5 @@
 import {InstructionLike} from "./asm/instructions.js";
+import {BasicLine} from "./cbm/BasicLine.js";
 import {Addr} from "./core.js";
 import {Tag} from "./Tag.js";
 
@@ -32,12 +33,14 @@ class LogicalLine {
   private readonly address: Addr | undefined;
   private readonly byteSize: number;
   private readonly instruction?: InstructionLike;
+  private readonly basic?: BasicLine;
 
-  constructor(tags: Tag[], byteSize: number, address: Addr | undefined, instruction?: InstructionLike) {
+  constructor(tags: Tag[], byteSize: number, address: Addr | undefined, instruction?: InstructionLike, basic?: BasicLine) {
     this.byteSize = byteSize;
     this.tags = tags;
     this.address = address;
     this.instruction = instruction;
+    this.basic = basic;
   }
 
   getTags(): Tag[] {
@@ -48,6 +51,14 @@ class LogicalLine {
     return this.byteSize;
   }
 
+  getAddress(): Addr | undefined {
+    return this.address;
+  }
+
+  /** The decoded BASIC line, present only if this line is BASIC source. */
+  getBasic(): BasicLine | undefined {
+    return this.basic;
+  }
 }
 
 export {LogicalLine};

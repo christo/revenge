@@ -84,6 +84,21 @@ describe("vic20", () => {
     expect(stench.score).lt(1);
   });
 
+  it("sniff basic program with non-ascending line addresses", () => {
+    const start = unexpanded.basicProgramStart;
+    const ba: number[] = [];
+    LE.pushWordBytes(ba, start);
+    // link pointer points back at its own line, so the decoder never advances the line address
+    LE.pushWordBytes(ba, start);
+    LE.pushWordBytes(ba, 10);
+    ba.push(TOKEN_REM, 0x00, TOKEN_REM, 0x00);
+    ba.push(0x00, 0x00); // end of program
+
+    const fb: FileBlob = FileBlob.fromBytes("basic-backward-link", ba, LE);
+    const stench = UNEXPANDED_VIC_BASIC.sniff(fb);
+    expect(stench.messages.some(m => m.startsWith("lower next line address"))).to.equal(true, stench.messages.join("|"));
+  });
+
   it("sniff helloworld.prg machine code with basic stub", () => {
     const fb = pathToFileblob(`../server/${PRELOADS_DIR_VIC20}/helloworld.prg`);
     const sut = new Vic20StubSniffer(unexpanded);

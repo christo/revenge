@@ -7,7 +7,6 @@ import {FileBlob} from "../FileBlob.js";
 import {LogicalLine} from "../LogicalLine.js";
 import {Memory} from "../Memory.js";
 import {MemoryConfiguration} from "../MemoryConfiguration.js";
-import {Tag} from "../Tag.js";
 import {CBM_BASIC_2_0} from "./BasicDecoder.js";
 
 function countTerm(haystack: string, needle: string): number {
@@ -24,14 +23,10 @@ function stripQuoted(s: string): string {
  * @return [forCount, nextCount]
  */
 function countForsAndNexts(basicLine: LogicalLine): [number, number] {
-  return basicLine
-      .getTags()
-      .filter(t => t.isLine())
-      .map(l => stripQuoted(l.value)).reduce((acc, line) => {
-        acc[0] += countTerm(line, "for");
-        acc[1] += countTerm(line, "next");
-        return acc;
-      }, [0, 0]);
+  const contents = basicLine.getBasic()?.contents;
+  // TODO: tokens are decoded uppercase so these lowercase terms never match
+  const line = contents === undefined ? "" : stripQuoted(contents);
+  return [countTerm(line, "for"), countTerm(line, "next")];
 }
 
 const MAX_BASIC_LINE_BYTES = 255; // according to https://www.c64-wiki.com/wiki/BASIC
@@ -94,7 +89,7 @@ class CbmBasicSniffer implements BlobSniffer {
     try {
       const decoded = CBM_BASIC_2_0.decode(fb.asMemory() as Memory<LittleEndian>);
       let lastNum = -1;
-      const lastAddr = -1;
+      let lastAddr = -1;
       let byteCount = 0;
       for (let i1 = 0; i1 < decoded.getLines().length; i1++) {
         const ll: LogicalLine = decoded.getLines()[i1];
@@ -109,13 +104,10 @@ class CbmBasicSniffer implements BlobSniffer {
           isBasic *= 0.1;
           messages.push(`more nexts than fors in ${fb.name}: ${forSubNext} (score ${isBasic})`);
         }
-        const i: Tag[] = ll.getTags();
-
-        // BasicDecoder puts this tag on lines1
-        const lnumStr = i.find(t => t.isLineNumber());
-        const addrStr = i.find(t => t.isAddress());
-        if (lnumStr !== undefined && addrStr !== undefined) {
-          const thisNum = parseInt(lnumStr.value);
+        const basic = ll.getBasic();
+        const thisAddr = ll.getAddress();
+        if (basic !== undefined && thisAddr !== undefined) {
+          const thisNum = basic.lineNumber;
           if (lastNum !== -1 && lastNum >= thisNum) {
             // decrease in basic line numbers
             isBasic *= 0.1;
@@ -123,14 +115,15 @@ class CbmBasicSniffer implements BlobSniffer {
           } else {
             isBasic *= 2.5;
           }
-          if (lastAddr !== -1 && lastAddr >= parseInt(addrStr.value, 16)) {
+          if (lastAddr !== -1 && lastAddr >= thisAddr) {
             // next line address is allegedly lower? This ain't basic
             isBasic *= 0.1;
-            messages.push(`lower next line address for ${fb.name} after line at address ${lastAddr} (score ${isBasic})`)
+            messages.push(`lower next line address for ${fb.name} after line at address ${hex16(lastAddr)} (score ${isBasic})`)
           } else {
             isBasic *= 2.5;
           }
           lastNum = thisNum;
+          lastAddr = thisAddr;
           byteCount += lineBytes;
         } else {
           // maybe a machine language block that follows but this is a pure basic sniffer
