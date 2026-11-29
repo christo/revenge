@@ -46,7 +46,7 @@ function App() {
               <Box className="dropZoneContainer">
                 <FileUploader
                     classes="dropZoneActual"
-                    handleChange={setFile}
+                    handleChange={(f: File | File[]) => setFile(Array.isArray(f) ? f[0] : f)}
                     name="file"
                     types={ALL_CBM_FILE_EXTS}
                     maxSize={MAX_SIZE_MB}

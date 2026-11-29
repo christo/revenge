@@ -10,7 +10,7 @@ export default defineConfig({
     // shared code under @common must resolve its packages from client deps
     dedupe: ['hash-wasm', 'ramda'],
     alias: {
-      '@common': resolve(__dirname, '../server/src/common')
+      '@common': resolve(import.meta.dirname, '../server/src/common')
     }
   },
   server: {

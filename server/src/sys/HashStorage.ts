@@ -4,7 +4,6 @@
  */
 import fs, {existsSync, mkdirSync, writeFileSync} from 'fs';
 import path from "path";
-import 'dotenv/config';
 import {HashCalc} from "../common/analysis/HashCalc.js";
 import {HashType} from "../common/analysis/HashType.js";
 
