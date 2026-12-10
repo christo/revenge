@@ -163,7 +163,6 @@ class CbmBasicSniffer implements BlobSniffer {
       }
     } catch (_e) {
       // if we exploded, it's not BASIC!
-      console.error(_e);
       isBasic = 0.01;
       messages.push(`basic decoder exploded: ${_e} (score ${isBasic})`);
     }

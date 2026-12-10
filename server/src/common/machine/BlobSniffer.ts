@@ -54,17 +54,30 @@ const UNKNOWN_BLOB: BlobSniffer = {
 
 
 /**
- * Returns the sniffer with the highest score
- * @param someSniffers
- * @param fileBlob
+ * A sniffer together with the result of sniffing one file, so callers need not sniff again.
  */
-function bestSniffer(someSniffers: BlobSniffer[], fileBlob: FileBlob) {
+type SniffResult = {
+  /** The sniffer that produced the stench. */
+  sniffer: BlobSniffer;
+  /** The sniffer's result for the file. */
+  stench: Stench;
+}
+
+/**
+ * Sniffs the file once with each sniffer and returns the highest scoring one with its stench.
+ * Ties go to the earlier sniffer. If no sniffer scores above zero, the result is {@link UNKNOWN_BLOB}.
+ *
+ * @param someSniffers candidates, in order of preference for ties
+ * @param fileBlob the file contents to sniff
+ */
+function bestSniffer(someSniffers: BlobSniffer[], fileBlob: FileBlob): SniffResult {
   if (someSniffers.length === 0) {
     throw Error("Zero sniffs given");
   }
-  return someSniffers.reduce((acc: BlobSniffer, cur: BlobSniffer) => {
-    return cur.sniff(fileBlob).score > acc.sniff(fileBlob).score ? cur : acc;
-  }, UNKNOWN_BLOB);
+  const unknown: SniffResult = {sniffer: UNKNOWN_BLOB, stench: UNKNOWN_BLOB.sniff(fileBlob)};
+  return someSniffers
+      .map(sniffer => ({sniffer, stench: sniffer.sniff(fileBlob)}))
+      .reduce((best, cur) => cur.stench.score > best.stench.score ? cur : best, unknown);
 }
 
-export {type BlobSniffer, type Stench, bestSniffer, UNKNOWN_BLOB};
+export {type BlobSniffer, type Stench, type SniffResult, bestSniffer, UNKNOWN_BLOB};
