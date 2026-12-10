@@ -8,7 +8,7 @@ import Grid from "@mui/material/Grid";
 import Tab from "@mui/material/Tab";
 import Tabs from "@mui/material/Tabs";
 import Typography from "@mui/material/Typography";
-import React, {useEffect, useState} from 'react';
+import React, {useEffect, useMemo, useState} from 'react';
 import {SnifferWithActions} from "../api.ts";
 import {secondaryBright} from "../neonColourScheme.ts";
 import {runSniffers} from "../revenge.ts";
@@ -85,12 +85,12 @@ function HashStack({fb}: { fb: FileBlob }) {
  * @constructor
  */
 export function FileDetail({fb}: { fb: FileBlob }) {
+  return fb.getLength() === 0 ? <EmptyFile fb={fb}/> : <SniffedFileDetail fb={fb}/>;
+}
 
-  if (fb.getLength() === 0) {
-    return <EmptyFile fb={fb}/>
-  }
-  // get actions that can be done on this blob based on scoring from sniff:
-  const typeActions: SnifferWithActions = runSniffers(fb);
+function SniffedFileDetail({fb}: { fb: FileBlob }) {
+  // memoised so re-renders such as tab changes neither re-sniff nor hand DetailRenderer new actions to re-run
+  const typeActions: SnifferWithActions = useMemo(() => runSniffers(fb), [fb]);
   const [action, setAction] = useState(0);
   const t: BlobSniffer = typeActions.bs;
   return <Box>
