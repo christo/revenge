@@ -43,7 +43,7 @@
     "@types/mocha": "^10.0.10",
     "@types/node": "^26.6.11",
     "@types/ramda": "^0.32.0",
-    "chai": "^5.3.3",
+    "chai": "^6.3.0",
     "concurrently": "^9.2.5",
     "mocha": "^11.8.0",
     "nodemon": "^3.1.14",
