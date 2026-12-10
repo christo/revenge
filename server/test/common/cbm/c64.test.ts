@@ -20,6 +20,12 @@ describe("c64", () => {
     expect(stench.score).gte(100);
   });
 
+  it("tags machine code with basic stub as c64 exactly once, with no empty tags", () => {
+    const hashTags = new C64StubSniffer().hashTags;
+    expect(hashTags.filter(t => t === "c64")).to.have.length(1);
+    expect(hashTags).not.to.include("");
+  });
+
   it("sniffs 8k cart dump and reads its base address from the file", () => {
     const CART_BASE = 0x8000;
     const CART_SIZE = 8 * 1024;

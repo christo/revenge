@@ -24,7 +24,7 @@ import {CartSniffer} from "./CartSniffer.js";
 import {CbmBasicSniffer} from "./CbmBasicSniffer.js";
 
 const BASIC_PROGRAM_START = 0x0801;
-const C64_MEMORY = new MemoryConfiguration("C64 standard 64k", BASIC_PROGRAM_START);
+const C64_MEMORY = new MemoryConfiguration("C64 standard 64k", BASIC_PROGRAM_START, "c64");
 
 /** where kernal rom image is mapped */
 const C64_KERNAL_LOCATION = [0xe000, 0xffff];
