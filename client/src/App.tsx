@@ -5,11 +5,11 @@ import React, {useState} from "react";
 
 import './App.css';
 import "./fonts/Bebas_Neue/BebasNeue-Regular.ttf";
-import {FileUploader} from "react-drag-drop-files";
 
 import {darkTheme} from "./neonColourScheme.ts";
 import {QuickLoads} from "./ui/QuickLoads.tsx";
 import {CurrentFileSummary} from "./ui/CurrentFileSummary.tsx";
+import {DropZone} from "./ui/DropZone.tsx";
 import {MenuAppBar} from "./ui/MenuAppBar.tsx";
 
 
@@ -44,13 +44,7 @@ function App() {
             }}>
               <QuickLoads setFile={(f) => setFile(f)}/>
               <Box className="dropZoneContainer">
-                <FileUploader
-                    classes="dropZoneActual"
-                    handleChange={(f: File | File[]) => setFile(Array.isArray(f) ? f[0] : f)}
-                    name="file"
-                    types={ALL_CBM_FILE_EXTS}
-                    maxSize={MAX_SIZE_MB}
-                />
+                <DropZone types={ALL_CBM_FILE_EXTS} maxSizeMb={MAX_SIZE_MB} handleFile={setFile}/>
               </Box>
             </Box>
             {file ? <CurrentFileSummary file={file}/> : <AppLogo size={512}/>}

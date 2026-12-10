@@ -24,9 +24,20 @@ neon yellow: #f8ff22;
  */
 
 .dropZoneActual {
-  border: 2px dashed #f8ff22 !important;
-  border-radius: 0.5em !important;
-  /*background-color: pink;*/
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 322px;
+  max-width: 508px;
+  height: 48px;
+  padding: 8px 16px 8px 8px;
+  border: 2px dashed #f8ff22;
+  border-radius: 0.5em;
+  cursor: pointer;
+}
+
+.dropZoneDragging {
+  border-style: solid;
 }
 
 .dropZoneContainer {

@@ -1,8 +1,6 @@
 import {FileLike} from "@common/FileLike.ts";
 import {QuickLoad} from "@common/QuickLoad.ts";
-import {ServerError} from "@common/ServerError.ts";
 import {Box, Button, CircularProgress, Stack, Typography} from "@mui/material";
-import axios from "axios";
 import React, {useEffect, useState} from 'react';
 import {lowKey} from "../neonColourScheme.ts";
 
@@ -27,6 +25,8 @@ function systemLogoText(background: string, foreground: string, text: string) {
   }}>{text}</Typography>;
 }
 
+const QUICKLOADS_ENDPOINT = "/api/quickloads";
+
 const EMPTY_QUICKLOADS = {VIC20: [], C64: []};
 
 // TODO redo this in a more mui style wa2y
@@ -43,13 +43,19 @@ const SX_QL = {
  */
 export function QuickLoads(props: { setFile: (f: FileLike) => void }) {
   const [items, setItems] = useState<QuickLoad>(EMPTY_QUICKLOADS);
-  const [error, setError] = useState<ServerError>();
+  const [error, setError] = useState<Error>();
   const [isLoaded, setIsLoaded] = useState(false);
   useEffect(() => {
-    axios.get("/api/quickloads", {})
+    fetch(QUICKLOADS_ENDPOINT)
         .then(r => {
+          if (!r.ok) {
+            throw new Error(`${r.status} ${r.statusText}`);
+          }
+          return r.json();
+        })
+        .then(data => {
           setIsLoaded(true);
-          setItems(r.data);
+          setItems(data);
         })
         .catch((err) => {
           setIsLoaded(true);
