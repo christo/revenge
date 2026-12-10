@@ -4,7 +4,7 @@
     "pretty": true,
     "resolveJsonModule": true,
     "sourceMap": true,
-    "target": "ES2021",
+    "target": "ES2022",
     "moduleResolution": "NodeNext",
     "outDir": "./dist",
     "baseUrl": "./src",

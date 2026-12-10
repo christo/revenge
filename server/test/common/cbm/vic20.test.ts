@@ -119,10 +119,9 @@ describe("vic20", () => {
     const start = unexpanded.basicProgramStart;
     const ba: number[] = [];
     LE.pushWordBytes(ba, start);
-    let [addr, line] = basicLine(start, 10, [TOKEN_REM, TOKEN_FOR]);
-    line.forEach(i => ba.push(i));
-    [, line] = basicLine(addr, 20, [TOKEN_DATA, TOKEN_FOR]);
-    line.forEach(i => ba.push(i));
+    const [addr, line10] = basicLine(start, 10, [TOKEN_REM, TOKEN_FOR]);
+    const [, line20] = basicLine(addr, 20, [TOKEN_DATA, TOKEN_FOR]);
+    ba.push(...line10, ...line20);
     ba.push(0x00, 0x00); // end of program
 
     const fb: FileBlob = FileBlob.fromBytes("basic-for-in-rem-data", ba, LE);
