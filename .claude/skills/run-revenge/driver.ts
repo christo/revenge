@@ -23,6 +23,8 @@ const FILE_CONTENTS = ".contents";
 const SPINNER = ".MuiCircularProgress-root";
 const TIMEOUT_MS = 15_000;
 const VIEWPORT = {width: 1400, height: 900};
+// finishes CSS transitions such as MUI's menu fade-in, so screenshots show the end state
+const SHOT_OPTIONS = {animations: "disabled" as const};
 
 const outDir = process.argv[2] ?? `${process.env.TMPDIR ?? "/tmp"}/revenge-run`;
 const browser = await chromium.launch(process.env.CHROME ? {executablePath: process.env.CHROME} : {channel: "chrome"});
@@ -64,13 +66,13 @@ const commands: Record<string, (arg: string) => Promise<unknown>> = {
   },
   text: sel => page.locator(sel).first().textContent(),
   shot: async name => {
-    await page.screenshot({path: `${outDir}/${name}.png`});
+    await page.screenshot({path: `${outDir}/${name}.png`, ...SHOT_OPTIONS});
     return `${outDir}/${name}.png`;
   },
   "shot-el": async arg => {
     const split = arg.lastIndexOf(" ");
     const path = `${outDir}/${arg.slice(split + 1)}.png`;
-    await page.locator(arg.slice(0, split)).first().screenshot({path});
+    await page.locator(arg.slice(0, split)).first().screenshot({path, ...SHOT_OPTIONS});
     return path;
   },
   errors: async () => errors.size ? [...errors].map(([e, n]) => `${n}x ${e}`).join("\n") : "none",
