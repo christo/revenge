@@ -18,7 +18,7 @@ class C64StubSniffer extends CbmStubSniffer {
     super(memory, C64_SYM,
         `C64 Machine Code with BASIC stub`,
         `C64 6510 Machine Code with BASIC stub`,
-        ["c64", ...hashTags, memory.shortName]);
+        [...hashTags, memory.shortName]);
   }
 
 
