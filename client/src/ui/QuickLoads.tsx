@@ -77,17 +77,19 @@ export function QuickLoads(props: { setFile: (f: FileLike) => void }) {
     return <Box sx={{w: "100%"}}><CircularProgress color="secondary"/></Box>;
   } else {
     return <Box sx={{w: "100%", p: 0}}>
-      <Stack direction="row" spacing={2} alignItems="flex-start" justifyContent="center">
+      <Stack direction="row" spacing={2} sx={{alignItems: "flex-start", justifyContent: "center"}}>
         <Box sx={{pt: 1}}>
           <Typography variant="h4" sx={SX_QL}>Quickload</Typography>
         </Box>
         <Stack
             direction="row"
-            gap="0.5rem 1rem"
-            flexWrap="wrap"
-            display="flex"
-            justifyContent="flex-start"
-            alignContent="flex-start">
+            sx={{
+              gap: "0.5rem 1rem",
+              flexWrap: "wrap",
+              display: "flex",
+              justifyContent: "flex-start",
+              alignContent: "flex-start",
+            }}>
           {items.VIC20.map((item, i) => {
             return <Button onClick={() => handleFile(item)} size="medium" variant="outlined" color="primary"
                            key={`qlvic_${i}`}>{item.name}&nbsp;<img src="icon-vic20.png" width="24" height="24"

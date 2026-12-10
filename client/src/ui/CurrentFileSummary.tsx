@@ -21,10 +21,10 @@ export function CurrentFileSummary({file}: { file: File | FileLike }) {
   }, [file]);
 
   return <Box sx={{p: 1, m: 2}}>
-    <Typography display="inline" sx={{pr: 1, fontWeight: "bold", fontSize: "200%", lineHeight: 1.8, color: neonYellow}}>
+    <Typography sx={{display: "inline", pr: 1, fontWeight: "bold", fontSize: "200%", lineHeight: 1.8, color: neonYellow}}>
       {file.name}
     </Typography>
-    <Typography display="inline" sx={{pr: 1, fontFamily: '"Martian Mono", monospace', opacity: 0.6}}>
+    <Typography sx={{display: "inline", pr: 1, fontFamily: '"Martian Mono", monospace', opacity: 0.6}}>
       {file.size} bytes
     </Typography>
     <Box className="contents">

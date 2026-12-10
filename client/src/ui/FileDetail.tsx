@@ -27,7 +27,7 @@ function TabPanel({children, value, item}: { children: React.ReactNode, value: n
 function BigramBox(props: { fb: FileBlob }) {
   return <Box sx={{display: "flex", justifyContent: "space-between", flexGap: 5}}>
     <Box sx={{mr: 2, ml: 5}}>
-      <Typography variant="h4" color={secondaryBright}>
+      <Typography variant="h4" sx={{color: secondaryBright}}>
         Bigram
       </Typography>
       <Typography sx={{fontStyle: "italic", opacity: 0.6}}>
@@ -101,13 +101,14 @@ export function FileDetail({fb}: { fb: FileBlob }) {
         mb: 2,
         maxWidth: "60em",
       }}>
-        <Typography display="inline" sx={{
+        <Typography sx={{
+          display: "inline",
           mr: 1,
           fontStyle: "italic",
           opacity: 0.6,
         }}>Smells like</Typography>
-        <Typography display="inline" color="secondary" sx={{mr: 1}}>{t.name}</Typography>
-        <Typography display="inline" sx={{mr: 1, fontStyle: "italic"}}>{t.desc}</Typography>
+        <Typography color="secondary" sx={{display: "inline", mr: 1}}>{t.name}</Typography>
+        <Typography sx={{display: "inline", mr: 1, fontStyle: "italic"}}>{t.desc}</Typography>
         {t.hashTags.map((tag, i) => <HashTag key={`tag_${i}`} label={tag}/>)}
         <HashStack fb={fb}/>
       </Box>

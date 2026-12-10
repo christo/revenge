@@ -115,6 +115,9 @@ Changes to the shared analysis code (`server/src/common`) are tested under
   then `wait unsupported file type`.
 - **`drop` uses simulated events.** It runs the React drag/drop handlers,
   not a real drag from Finder.
+- **`wait` succeeds before a menu has finished fading in.** Playwright
+  counts an element at opacity 0 as visible. `shot` and `shot-el` take
+  screenshots with animations disabled, so they show the end state.
 - **`click button:has-text(...)` ignores case,** so
   `has-text("GRIDRUNNER")` matches the quickload button whatever case the
   filename has.
