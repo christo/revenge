@@ -41,8 +41,7 @@ export function MenuAppBar() {
             }}>
               Revenge
             </Typography>
-            <Typography display="inline"
-                        sx={{color: neonPink, fontStyle: "italic", fontFamily: "'BebasNeueRegular', cursive"}}>
+            <Typography sx={{display: "inline", color: neonPink, fontStyle: "italic", fontFamily: "'BebasNeueRegular', cursive"}}>
               retrocomputing reverse engineering environment
             </Typography>
             {(

@@ -22,8 +22,8 @@ export function InfoPanel({detail}: { detail: Detail }) {
     <Box>
       {detail.stats.map(([key, value], i) =>
           <Box key={`sp_${i}`} className="stat">
-            <Typography display="inline" sx={SUBDUED}>{key}</Typography>
-            <Typography display="inline" sx={PRONOUNCED}>{value}</Typography>
+            <Typography sx={{display: "inline", ...SUBDUED}}>{key}</Typography>
+            <Typography sx={{display: "inline", ...PRONOUNCED}}>{value}</Typography>
           </Box>
       )}
     </Box>
