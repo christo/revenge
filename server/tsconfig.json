@@ -7,7 +7,7 @@
     "target": "ES2022",
     "moduleResolution": "NodeNext",
     "outDir": "./dist",
-    "baseUrl": "./src",
+    "rootDir": "./src",
     "esModuleInterop": true,
     "allowSyntheticDefaultImports": true,
     "experimentalDecorators": true,
