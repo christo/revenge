@@ -110,11 +110,8 @@ const runSniffers = (fileBlob: FileBlob): SnifferWithActions => {
     new C64StubSniffer()
   ];
 
-  const bestBasicSniffer = bestSniffer(ALL_BASIC_SNIFFERS, fileBlob);
-  const bestDisasmSniffer = bestSniffer(DISASM_SNIFFERS, fileBlob);
-
-  const basicStench = bestBasicSniffer.sniff(fileBlob);
-  const disasmStench = bestDisasmSniffer.sniff(fileBlob);
+  const {sniffer: bestBasicSniffer, stench: basicStench} = bestSniffer(ALL_BASIC_SNIFFERS, fileBlob);
+  const {sniffer: bestDisasmSniffer, stench: disasmStench} = bestSniffer(DISASM_SNIFFERS, fileBlob);
 
   // choose the best of disasm or basic
   if (basicStench.score > disasmStench.score && basicStench.score > 1) {
