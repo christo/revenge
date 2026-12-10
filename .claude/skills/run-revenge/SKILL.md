@@ -105,11 +105,6 @@ Changes to the shared analysis code (`server/src/common`) are tested under
 - **Clicking the quickload for the file already shown does nothing.** It
   passes the same file object, so React doesn't re-render and the selected
   tab stays. Another file, or a `pick` or `drop`, starts on the first tab.
-- **Console errors from small files are existing behaviour.** Loading a
-  file of a few bytes logs `file is too small to be a valid basic program`
-  dozens of times: the BASIC sniffers throw repeatedly within one sniffing pass. The page
-  still shows the file as "unknown" with a hex dump. Don't count these as
-  a regression.
 - **`pick` ignores the file picker's extension filter.** Playwright's file
   chooser can set any file, which is how to test rejection: pick a `.txt`,
   then `wait unsupported file type`.
