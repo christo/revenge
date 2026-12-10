@@ -106,7 +106,7 @@ class MapMarkov extends BaseMarkov implements Markov<BytePair> {
 /**
  * Implementation using big, mostly empty arrays
  */
-class ArrayMarkov extends BaseMarkov implements Markov<BytePair> {
+export class ArrayMarkov extends BaseMarkov implements Markov<BytePair> {
 
   starts: number[];
   stops: number[];

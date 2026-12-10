@@ -108,7 +108,7 @@ class CbmStubSniffer extends CbmBasicSniffer implements BlobSniffer {
                 score *= 0.4;
                 messages.push(`sys argument couldn't be parsed as an integer: "${intString}"`);
               }
-            } catch (_e) {
+            } catch {
               score *= 0.4;
               messages.push("died trying to disassemble during sniff");
             }
