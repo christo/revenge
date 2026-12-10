@@ -10,14 +10,16 @@ import {FileDetail} from "./FileDetail.tsx";
 
 interface FileContents {
   fb: FileBlob,
-  loading: boolean
+  loading: boolean,
+  /** Increments with each loaded file so per-file view state, such as the selected tab, starts fresh. */
+  loadCount: number
 }
 
 export function CurrentFileSummary({file}: { file: File | FileLike }) {
-  const [rendered, setRendered] = useState<FileContents>({fb: FileBlob.NULL_FILE_BLOB, loading: true});
+  const [rendered, setRendered] = useState<FileContents>({fb: FileBlob.NULL_FILE_BLOB, loading: true, loadCount: 0});
 
   useEffect(() => {
-    FileBlob.fromFile(file, Mos6502.ENDIANNESS).then(fb => setRendered({fb: fb, loading: false}));
+    FileBlob.fromFile(file, Mos6502.ENDIANNESS).then(fb => setRendered(prev => ({fb: fb, loading: false, loadCount: prev.loadCount + 1})));
   }, [file]);
 
   return <Box sx={{p: 1, m: 2}}>
@@ -28,7 +30,7 @@ export function CurrentFileSummary({file}: { file: File | FileLike }) {
       {file.size} bytes
     </Typography>
     <Box className="contents">
-      {!rendered.loading ? <FileDetail fb={rendered.fb}/> : <CircularProgress color="secondary" sx={{p: 5}}/>}
+      {!rendered.loading ? <FileDetail key={rendered.loadCount} fb={rendered.fb}/> : <CircularProgress color="secondary" sx={{p: 5}}/>}
     </Box>
   </Box>;
 }
