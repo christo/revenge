@@ -102,9 +102,9 @@ Changes to the shared analysis code (`server/src/common`) are tested under
   button contains the same filename (shown in capitals by CSS), so
   `wait` matches the button. Use `loaded <filename>`, which matches the
   title next to "N bytes" exactly, including case.
-- **The selected tab carries over to the next file.** After choosing HEX
-  DUMP, loading another file opens it on HEX DUMP. Click the tab you want
-  after every `loaded`.
+- **Clicking the quickload for the file already shown does nothing.** It
+  passes the same file object, so React doesn't re-render and the selected
+  tab stays. Another file, or a `pick` or `drop`, starts on the first tab.
 - **Console errors from small files are existing behaviour.** Loading a
   file of a few bytes logs `file is too small to be a valid basic program`
   dozens of times: every BASIC sniffer throws on every render. The page
